@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "study-assistant-f1dbf",
+    "WeatherApp": "weather-devotional-app"
+  },
+  "targets": {},
+  "etags": {}
+}

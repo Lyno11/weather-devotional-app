@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Weather & Devotional</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="weather-clear">
+
+<div class="sky-animation"></div>
+
+<div class="container">
+  <h1 class="title">Today's Weather & Devotional</h1>
+
+  <div id="datetime-display">
+    <div id="time">--:--:--</div>
+    <div id="date">Loading Date...</div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="locationInput" placeholder="Enter US city or ZIP" />
+    <button onclick="loadData()">Search</button>
+  </div>
+
+  <h2 id="locationTitle" class="location-title"></h2>
+
+  <div class="card">
+    <h2>🚨 Weather Alerts</h2>
+    <div id="alerts">No active alerts.</div>
+  </div>
+
+  <div class="card">
+    <h2>🌤 Today’s Forecast</h2>
+    <div id="forecast">Waiting for search...</div>
+  </div>
+
+  <div class="card">
+    <h2>📖 Daily Bible Verse</h2>
+    <div id="verse">Waiting for search...</div>
+  </div>
+</div>
+
+<script>
+// NEW: Real-time Clock Function
+function updateClock() {
+  const now = new Date();
+  
+  // Format Time (e.g., 2:45:12 PM)
+  const timeString = now.toLocaleTimeString('en-US', { 
+    hour: 'numeric', 
+    minute: '2-digit', 
+    second: '2-digit',
+    hour12: true 
+  });
+
+  // Format Date (e.g., Monday, Feb 26, 2026)
+  const dateString = now.toLocaleDateString('en-US', { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+
+  document.getElementById('time').innerText = timeString;
+  document.getElementById('date').innerText = dateString;
+}
+
+// Start the clock immediately and update every second
+setInterval(updateClock, 1000);
+updateClock(); 
+
+// EXISTING: Weather Logic
+async function loadData() {
+  const location = document.getElementById("locationInput").value;
+
+  if (!location) {
+    alert("Please enter a location.");
+    return;
+  }
+
+  const response = await fetch(`/getDashboardData?location=${location}`);
+  const data = await response.json();
+
+  document.getElementById("locationTitle").innerText = data.location;
+
+  // Alerts
+  const alertsDiv = document.getElementById("alerts");
+  if (!data.alerts.length) {
+    alertsDiv.innerHTML = "No active alerts.";
+  } else {
+    alertsDiv.innerHTML = data.alerts[0].properties.headline;
+  }
+
+  // Forecast
+  document.getElementById("forecast").innerHTML = `
+    <strong>${data.forecast.name}</strong><br/>
+    ${data.forecast.detailedForecast}
+  `;
+
+  // Verse
+  document.getElementById("verse").innerHTML = `
+    "${data.verse.text}"<br/>
+    - ${data.verse.reference}
+  `;
+
+  // Change background based on weather keywords
+  const bg = document.body.classList;
+  bg.remove("weather-clear", "weather-cloudy", "weather-rain", "weather-snow", "weather-storm", "weather-night");
+
+  const forecastText = data.forecast.detailedForecast.toLowerCase();
+
+  if (forecastText.includes("rain")) bg.add("weather-rain");
+  else if (forecastText.includes("snow")) bg.add("weather-snow");
+  else if (forecastText.includes("storm") || forecastText.includes("thunder")) bg.add("weather-storm");
+  else if (forecastText.includes("cloud")) bg.add("weather-cloudy");
+  else bg.add("weather-clear");
+}
+</script>
+
+</body>
+</html>
